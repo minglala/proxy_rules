@@ -4,7 +4,7 @@
  *       域名归属投票仅基于本次探针结果(freshMap), 不受历史累积映射污染;
  *       同步持久化 domain->group 记忆用于本次无探针多数票时的回退;
  *       按模块参数配置的策略组名称与专用 DoH 成对分流
- *       (最多 3 组槽位 g1~g3: g<N>_name + g<N>_doh1/g<N>_doh2, 脚本内不硬编码订阅名),
+ *       (最多 3 组槽位 g1~g3: g<N>_name + g<N>_doh1/g<N>_doh2/g<N>_doh3, 脚本内不硬编码订阅名),
  *       仅归属未识别节点的域名不写入 [Host] 指派行, 交由 Surge 默认 DNS 解析;
  *       生成 [Host] 指派行并写入配置标记块;
  *       定时自动更新默认关闭(auto_update=off), cron 按配置周期(auto_hours)唤醒,
@@ -55,7 +55,7 @@ function parseGroupConfigs() {
             const name = getArgParam(text, `g${slot}_name`);
             if (!name || name.toLowerCase() === "none" || name.includes("{{{")) continue;
             const servers = [];
-            for (const key of [`g${slot}_doh1`, `g${slot}_doh2`]) {
+            for (const key of [`g${slot}_doh1`, `g${slot}_doh2`, `g${slot}_doh3`]) {
                 const value = getArgParam(text, key);
                 if (isValidDohServer(value)) {
                     servers.push(value);
