@@ -25,7 +25,7 @@ const SNAPSHOT_KEY = "dns_enum_panel_snapshot";
 const SNAPSHOT_FRESH_MS = 5 * 60 * 1000;
 const PROBE_URL = "http://cp.cloudflare.com/generate_204";
 const PROBE_TIMEOUT_SEC = 3;
-const TIME_BUDGET_MS = 200000;
+const TIME_BUDGET_MS = 90000;
 const FALLBACK_GROUP_NAME = "Quick";
 const FALLBACK_DOH_SERVERS = [
     "https://alicdn-tbcdn-jdcdn-iycdn.mcw.gay/b13dc6533ab6db6cac6982acccec36e8/dns-query",
@@ -630,6 +630,8 @@ async function main() {
         let ipOnly = 0;
         let probed = 0;
         let budgetHit = false;
+        let skippedByEarlyStop = 0;
+        const groupProbeState = new Map();
         const startedAt = Date.now();
         for (const item of external) {
             if (Date.now() - startedAt > TIME_BUDGET_MS) {
@@ -639,6 +641,19 @@ async function main() {
             const name = item && typeof item.name === "string" ? item.name : "";
             const identifier = item && typeof item.identifier === "string" ? item.identifier : "";
             if (!identifier) continue;
+            const itemGroup = matchConfiguredGroup(item && item.group, GROUP_CONFIGS);
+            let state = null;
+            if (itemGroup) {
+                state = groupProbeState.get(itemGroup);
+                if (!state) {
+                    state = { found: new Set(), sinceNew: 0 };
+                    groupProbeState.set(itemGroup, state);
+                }
+                if (state.found.size > 0 && state.sinceNew >= 12) {
+                    skippedByEarlyStop += 1;
+                    continue;
+                }
+            }
             await httpApiAsync("POST", "/v1/dns/flush", {});
             await probeOnce(identifier);
             const domains = await readCacheDomains();
@@ -652,6 +667,15 @@ async function main() {
                 const merged = new Set(mapping[name] || []);
                 for (const domain of domains) merged.add(domain);
                 mapping[name] = Array.from(merged).sort();
+            }
+            if (state) {
+                const trusted = domains.filter((domain) => isTrustedDomain(domain, 0, {}));
+                if (trusted.some((domain) => !state.found.has(domain))) {
+                    for (const domain of trusted) state.found.add(domain);
+                    state.sinceNew = 0;
+                } else {
+                    state.sinceNew += 1;
+                }
             }
         }
         try {
@@ -751,6 +775,9 @@ async function main() {
         lines.push(`外部节点: ${external.length} 个, 已逐个归属探针: ${probed} 个`);
         if (budgetHit) {
             lines.push("⏱ 本次时间预算内未探完(失效节点探针较慢), 已先用已探结果应用; 可再点一次补齐");
+        }
+        if (skippedByEarlyStop > 0) {
+            lines.push(`⏩ 同组域名集合已稳定, 本次跳过 ${skippedByEarlyStop} 个同组节点探针 (结果由本次探针与历史记忆共同生成)`);
         }
         lines.push(`无域名节点(疑似纯IP): ${ipOnly} 个`);
         lines.push(`可信节点域名: ${distinctDomains.length} 个 (已过滤疑似噪声 ${filteredNoise} 个)`);
