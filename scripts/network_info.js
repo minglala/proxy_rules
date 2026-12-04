@@ -1,6 +1,7 @@
 /**
- * Surge 增强版网络信息诊断面板（双栈完整展示）
- * 展示内网信息、国内直连 IPv4/IPv6、代理节点 IPv4/IPv6、落地属性、当前策略链路及双通道延迟
+ * Surge 增强版网络信息诊断面板
+ * 展示内网信息、国内直连与代理出口 IP、落地属性、当前策略链路及双通道延迟;
+ * IPv6 仅在本机已启用时探测和展示, 时间只在标题显示, 以省电并加快刷新
  */
 
 const POLICY_DIRECT = "DIRECT";
@@ -19,7 +20,7 @@ const PROXY_IPV6_FALLBACK_URL = "https://ipv6.icanhazip.com";
 const DIRECT_PING_URL = "http://connectivitycheck.platform.hicloud.com/generate_204";
 const PROXY_PING_URL = "http://cp.cloudflare.com/generate_204";
 
-const REQUEST_TIMEOUT_SEC = 5;
+const REQUEST_TIMEOUT_SEC = 3;
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 300;
 const MAX_POLICY_DEPTH = 3;
@@ -295,7 +296,7 @@ function buildPanelLines(data) {
         ? `直连v4: ${data.directInfo.ip}${data.directInfo.detail ? ` (${data.directInfo.detail})` : ""}`
         : "直连v4: 探测失败";
 
-    let directV6Line = "直连v6: 未连通";
+    let directV6Line = "";
     if (data.directV6) {
         directV6Line = `直连v6: ${data.directV6}`;
     } else if (data.localMeta.localV6) {
@@ -306,7 +307,7 @@ function buildPanelLines(data) {
     const proxyV4Line = data.proxyInfo.ok
         ? `节点v4: ${data.proxyInfo.ip}${proxyTags ? ` (${proxyTags})` : ""}`
         : "节点v4: 探测失败";
-    const proxyV6Line = data.proxyV6 ? `节点v6: ${data.proxyV6}` : "节点v6: 不支持或未开启";
+    const proxyV6Line = data.proxyV6 ? `节点v6: ${data.proxyV6}` : "";
 
     const ispParts = [];
     if (data.proxyInfo.ok && data.proxyInfo.isp) {
@@ -316,12 +317,18 @@ function buildPanelLines(data) {
         ispParts.push(`策略: ${data.routeText}`);
     }
 
-    const lines = [data.localMeta.lanLine, directV4Line, directV6Line, proxyV4Line, proxyV6Line];
+    const lines = [data.localMeta.lanLine, directV4Line];
+    if (directV6Line) {
+        lines.push(directV6Line);
+    }
+    lines.push(proxyV4Line);
+    if (proxyV6Line) {
+        lines.push(proxyV6Line);
+    }
     if (ispParts.length > 0) {
         lines.push(ispParts.join(" | "));
     }
     lines.push(`延迟: 国内 ${formatPing(data.directPing.ms)} | 代理 ${formatPing(data.proxyPing.ms)}`);
-    lines.push(`检查时间: ${formatTimeNow()}`);
     return lines;
 }
 
@@ -338,11 +345,17 @@ async function main() {
         const hasProxyGroup = Boolean(groupsMap && groupsMap[POLICY_PROXY]);
         const proxyPolicy = hasProxyGroup ? POLICY_PROXY : "";
 
+        const hasLocalV6 = Boolean(localMeta.localV6);
+        // No global IPv6 address on the device means IPv6 is not enabled; skip v6-only probes to avoid timeouts and battery drain.
         const [directInfo, directV6, proxyInfo, proxyV6, directPing, proxyPing, routeText] = await Promise.all([
             fetchDirectInfo(),
-            fetchIpv6Address(DIRECT_IPV6_PRIMARY_URL, DIRECT_IPV6_FALLBACK_URL, POLICY_DIRECT),
+            hasLocalV6
+                ? fetchIpv6Address(DIRECT_IPV6_PRIMARY_URL, DIRECT_IPV6_FALLBACK_URL, POLICY_DIRECT)
+                : Promise.resolve(""),
             fetchProxyInfo(proxyPolicy),
-            fetchIpv6Address(PROXY_IPV6_PRIMARY_URL, PROXY_IPV6_FALLBACK_URL, proxyPolicy),
+            hasLocalV6
+                ? fetchIpv6Address(PROXY_IPV6_PRIMARY_URL, PROXY_IPV6_FALLBACK_URL, proxyPolicy)
+                : Promise.resolve(""),
             httpGetTimed(DIRECT_PING_URL, POLICY_DIRECT),
             httpGetTimed(PROXY_PING_URL, proxyPolicy),
             hasProxyGroup ? resolvePolicyRoute(groupsMap, POLICY_PROXY) : Promise.resolve("")
