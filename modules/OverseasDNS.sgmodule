@@ -1,0 +1,45 @@
+#!name=国外常用域名加密 DNS 分流
+#!desc=指定国外常用域名走 Cloudflare(DoH3) / AdGuard(DoQ) 解析，并确保加密 DNS 本身正确分流
+#!category=DNS
+
+[General]
+# 开启加密 DNS 遵循规则分流，确保国外加密 DNS 走代理通道
+encrypted-dns-follow-outbound-mode = true
+
+[Host]
+# --- 开发者与代码托管 ---
+*.github.com = server:h3://cloudflare-dns.com/dns-query
+*.githubusercontent.com = server:h3://cloudflare-dns.com/dns-query
+*.docker.io = server:h3://cloudflare-dns.com/dns-query
+*.docker.com = server:h3://cloudflare-dns.com/dns-query
+*.npmjs.org = server:h3://cloudflare-dns.com/dns-query
+*.pypi.org = server:h3://cloudflare-dns.com/dns-query
+*.homebrew.sh = server:h3://cloudflare-dns.com/dns-query
+
+# --- 微软与苹果海外服务 ---
+*.microsoft.com = server:h3://cloudflare-dns.com/dns-query
+*.live.com = server:h3://cloudflare-dns.com/dns-query
+*.icloud.com = server:h3://cloudflare-dns.com/dns-query
+*.apple.com = server:h3://cloudflare-dns.com/dns-query
+
+# --- 游戏与流媒体常用直连/半直连域名 ---
+*.steampowered.com = server:quic://unfiltered.adguard-dns.com
+*.steamcommunity.com = server:quic://unfiltered.adguard-dns.com
+*.epicgames.com = server:quic://unfiltered.adguard-dns.com
+
+# --- 常见海外服务（按需增删） ---
+*.google.com = server:h3://cloudflare-dns.com/dns-query
+*.youtube.com = server:h3://cloudflare-dns.com/dns-query
+*.openai.com = server:h3://cloudflare-dns.com/dns-query
+*.chatgpt.com = server:h3://cloudflare-dns.com/dns-query
+*.claude.ai = server:h3://cloudflare-dns.com/dns-query
+*.telegram.org = server:quic://unfiltered.adguard-dns.com
+
+[Rule]
+# 1. 确保国内加密 DNS 强制直连（防绕路）
+DOMAIN,dns.alidns.com,DIRECT
+DOMAIN,doh.pub,DIRECT
+
+# 2. 确保国外加密 DNS 强制走代理（请将 Proxy 改为你的实际策略组名）
+DOMAIN,cloudflare-dns.com,Proxy
+DOMAIN,unfiltered.adguard-dns.com,Proxy
