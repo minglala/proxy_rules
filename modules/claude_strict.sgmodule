@@ -1,0 +1,114 @@
+#!name=Claude 严格分流与防泄露
+#!desc=高优先级锁定 Claude/Anthropic 流量走单一专用出口：前置拦截 UDP/QUIC 防降级直连、全域名 extended-matching 走远端解析防 DNS 泄露、附带面板体检脚本（不含中间人解密、Header 改写或本地 Host 指派）
+#!category=分流增强
+#!arguments=policy:📟智能助理
+#!arguments-desc=policy: Claude 专用策略组名称（默认「📟智能助理」）。强烈建议在主配置新建手动选择(select)、仅包含单一干净节点、禁止自动测速切换(不要用 url-test/fallback/load-balance)、fail-closed（不含直连回退）的专用策略组，并将本参数指向该组。
+
+[General]
+# 全局安全项：当所选策略不支持 UDP 转发时直接拒绝 UDP，避免静默回退到本地直连造成出口分裂。
+# 注意：此项属于全局语义，会影响主配置中所有不支持 UDP 的代理策略；如某普通应用依赖 UDP 回退直连，请在 README 中查阅取舍说明。
+# 影响范围更广的 ipv6 / ipv6-vif / hijack-dns / encrypted-dns-follow-outbound-mode 等项不在模块中强行覆盖，请按 README 在主配置手动调整。
+udp-policy-not-supported-behaviour = REJECT
+
+[Rule]
+# ==============================================================================
+# 设计原则：
+# 1. 所有规则仅使用 DOMAIN / DOMAIN-SUFFIX 并开启 extended-matching（同时匹配 TLS SNI 与 HTTP Host），
+#    绝不使用 IP 段匹配或地域数据库规则触发本地 DNS 解析，也不在本模块添加任何 Host 本地解析指派，
+#    确保域名解析交由远端代理节点执行。
+# 2. 不含中间人解密、请求头改写、指纹伪造或任何凭据。
+# 3. 规则顺序严格固定：所有 UDP/QUIC REJECT 复合规则必须全部排在同域名代理规则之前！
+#    这样可强制浏览器/客户端的 HTTP/3 (QUIC) 回退到 TCP 并经 {{{policy}}} 走代理。
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 第一部分：防 UDP/QUIC 泄露（7 条 AND 复合规则，必须位于全部代理规则之前）
+# 若你的 Surge 版本/环境中复合规则在模块规则段表现异常，请参考 README 的 4 种等效替代方案。
+# ------------------------------------------------------------------------------
+AND,((DOMAIN-SUFFIX,claude.ai,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,claude.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,anthropic.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,claudeusercontent.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,clau.de,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,servd-anthropic-website.b-cdn.net,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,anthropic.com.cdn.cloudflare.net,extended-matching),(PROTOCOL,UDP)),REJECT
+
+# ------------------------------------------------------------------------------
+# 第二部分：Claude / Anthropic 核心域名（5 条后缀规则）
+# 说明：
+# - api / console / assets-proxy / a-api / a-cdn / docs / support / platform / code
+#   以及 statsig.anthropic.com 等已知子域均已被下方后缀完整覆盖，无需堆砌冗余子域规则。
+# - 未纳入 anthropic.ai：经查该域非 Anthropic 活跃官方服务域，仅作外部品牌保护/停放用途。
+# ------------------------------------------------------------------------------
+DOMAIN-SUFFIX,claude.ai,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,claude.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,anthropic.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,claudeusercontent.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,clau.de,{{{policy}}},extended-matching
+
+# ------------------------------------------------------------------------------
+# 第三部分：已确认的 Anthropic 专属第三方资源域（2 条精确域名）
+# - servd-anthropic-website.b-cdn.net：官网静态资源（BunnyCDN / Servd 托管）
+# - anthropic.com.cdn.cloudflare.net：Cloudflare 侧专属 CNAME 资源域
+# ------------------------------------------------------------------------------
+DOMAIN,servd-anthropic-website.b-cdn.net,{{{policy}}},extended-matching
+DOMAIN,anthropic.com.cdn.cloudflare.net,{{{policy}}},extended-matching
+
+# ------------------------------------------------------------------------------
+# 第四部分：可选段（共享第三方基础设施，默认全部注释！）
+# 重要警告：以下域名并非 Claude 独享，启用后会影响其他使用相同服务的网站/应用流量。
+# 禁止全域接管 googleapis.com / gstatic.com / cloudflare.com 等公共基础设施。
+# 如需启用某一条，请同时取消其对应 UDP 拦截注释，并将 UDP 拦截行移动到上方「第一部分」内
+# （确保所有 UDP REJECT 仍严格排在代理规则之前）。
+# ------------------------------------------------------------------------------
+
+# [可选] 人机验证（Cloudflare Turnstile）：仅接管验证子域，不接管整个 cloudflare.com。
+# 代价：所有使用 Turnstile 验证码的网站都会改走 {{{policy}}}。
+# AND,((DOMAIN,challenges.cloudflare.com,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN,challenges.cloudflare.com,{{{policy}}},extended-matching
+
+# [可选] 功能开关 / 遥测 / 崩溃上报（Statsig / Sentry / Segment）
+# 代价：全球大量网站与开发工具共用这些域，启用后会占用专用干净节点流量并改变其它站点上报出口。
+# 注意：statsig.anthropic.com 已由上方 anthropic.com 后缀覆盖；此处仅涉及第三方独立域名。
+# AND,((DOMAIN-SUFFIX,statsigapi.net,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,statsigapi.net,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,sentry.io,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,sentry.io,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,segment.io,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,segment.io,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,segment.com,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,segment.com,{{{policy}}},extended-matching
+
+# [可选] 客服支持组件（Intercom）
+# 代价：大量 SaaS 网站的客服挂件会一并改走 {{{policy}}}。
+# AND,((DOMAIN-SUFFIX,intercom.io,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,intercom.io,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,intercomcdn.com,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,intercomcdn.com,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,intercomassets.com,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,intercomassets.com,{{{policy}}},extended-matching
+
+# [可选] 支付结算（Stripe）
+# 代价：仅在你需要订阅付费且希望账单页与 Claude 出口严格一致时临时开启；平时开启会影响其它境外站点结账出口。
+# AND,((DOMAIN-SUFFIX,stripe.com,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,stripe.com,{{{policy}}},extended-matching
+# AND,((DOMAIN-SUFFIX,stripe.network,extended-matching),(PROTOCOL,UDP)),REJECT
+# DOMAIN-SUFFIX,stripe.network,{{{policy}}},extended-matching
+
+# [可选] Surge Mac 进程级兜底：Claude 桌面版 / Claude Code 的全部流量（含未知域名）走 {{{policy}}}，
+# 其 UDP 先 REJECT。仅 Surge Mac 有效（iOS 无进程规则）；进程名以活动监视器实际显示为准。
+# 代价：该进程访问的任何域名都改走专用出口。启用时把 UDP 行移到第一部分。
+# AND,((PROCESS-NAME,Claude),(PROTOCOL,UDP)),REJECT
+# PROCESS-NAME,Claude,{{{policy}}}
+# PROCESS-NAME,claude,{{{policy}}}
+
+# [可选] WebRTC/STUN 防泄露：浏览器 WebRTC 可能经 STUN 暴露真实 IP，域名规则管不到。
+# 代价：全局拒绝 STUN 会影响语音/视频通话类应用。更推荐只在浏览器设置里禁用 WebRTC 或用扩展管控，
+# 确需 Surge 侧兜底时再取消注释（此条不依赖域名，放任意位置均可，但建议放规则靠前处）。
+# PROTOCOL,STUN,REJECT
+
+[Panel]
+Claude_Guard_Check=title="Claude 出口体检",content="点击右上角刷新执行出口与风控体检",style=info,script-name=claude_guard_check.js,update-interval=86400
+
+[Script]
+claude_guard_check.js=script-path=https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/scripts/claude_guard_check.js,type=generic,timeout=18,argument="policy={{{policy}}}"
