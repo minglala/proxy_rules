@@ -111,4 +111,4 @@ DOMAIN,anthropic.com.cdn.cloudflare.net,{{{policy}}},extended-matching
 Claude_Guard_Check=title="Claude 出口体检",content="点击右上角刷新执行出口与风控体检",style=info,script-name=claude_guard_check.js,update-interval=86400
 
 [Script]
-claude_guard_check.js=script-path=https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/scripts/claude_guard_check.js,type=generic,timeout=18,argument="policy={{{policy}}}"
+claude_guard_check.js=script-path=https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/scripts/claude_guard_check.js,type=generic,timeout=35,argument="policy={{{policy}}}"
