@@ -1,8 +1,8 @@
 #!name=Claude 严格分流与防泄露
 #!desc=高优先级锁定 Claude/Anthropic 流量走单一专用出口：前置拦截 UDP/QUIC 防降级直连、全域名 extended-matching 走远端解析防 DNS 泄露、附带面板体检脚本（不含中间人解密、Header 改写或本地 Host 指派）
 #!category=分流增强
-#!arguments=policy:📟智能助理
-#!arguments-desc=policy: Claude 专用策略组名称（默认「📟智能助理」）。强烈建议在主配置新建手动选择(select)、仅包含单一干净节点、禁止自动测速切换(不要用 url-test/fallback/load-balance)、fail-closed（不含直连回退）的专用策略组，并将本参数指向该组。
+#!arguments=policy:Claude
+#!arguments-desc=policy: Claude 专用策略组名称（默认「Claude」）。强烈建议在主配置新建手动选择(select)、仅包含单一干净节点、禁止自动测速切换(不要用 url-test/fallback/load-balance)、fail-closed（不含直连回退）的专用策略组，并将本参数指向该组。
 
 [General]
 # 全局安全项：当所选策略不支持 UDP 转发时直接拒绝 UDP，避免静默回退到本地直连造成出口分裂。

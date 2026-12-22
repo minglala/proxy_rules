@@ -2,7 +2,7 @@
  * Claude 严格分流出口体检面板脚本（纯 Surge JS API）
  *
  * 功能：
- * 1. 通过模块参数传入的 policy 名称（默认「📟智能助理」）发起探测：
+ * 1. 通过模块参数传入的 policy 名称（默认「Claude」）发起探测：
  *    - claude.ai/cdn-cgi/trace 的 loc、ip、colo
  *    - api.anthropic.com 可达状态
  *    - api.ipapi.is 出口 IP 类型（住宅/商业/教育/机房）与风险标记（proxy/vpn/abuser/tor）
@@ -16,7 +16,7 @@
  * 因此测不出真正的 DNS 泄露。请务必配合 README 中的外部验证步骤完成完整校验。
  */
 
-const DEFAULT_POLICY = "📟智能助理";
+const DEFAULT_POLICY = "Claude";
 
 const CLAUDE_TRACE_URL = "https://claude.ai/cdn-cgi/trace";
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
