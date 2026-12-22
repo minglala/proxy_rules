@@ -21,6 +21,7 @@ const DEFAULT_POLICY = "📟智能助理";
 const CLAUDE_TRACE_URL = "https://claude.ai/cdn-cgi/trace";
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const IPAPI_IS_URL = "https://api.ipapi.is/";
+const IP_API_FALLBACK_URL = "http://ip-api.com/json/?fields=status,countryCode,city,isp,org,as,hosting,proxy,query";
 const IPV6_PRIMARY_URL = "https://api6.ipify.org";
 const IPV6_FALLBACK_URL = "https://ipv6.icanhazip.com";
 
@@ -255,24 +256,61 @@ async function probeAnthropicApi(policyName) {
     return { state: "warn", status, label: `异常(${status})` };
 }
 
-async function probeIpApiIs(policyName) {
-    const res = await httpGetAsync(IPAPI_IS_URL, policyName, TIMEOUT_MAIN_SEC);
+async function probeIpApiFallback(policyName, primaryError) {
+    const res = await httpGetAsync(IP_API_FALLBACK_URL, policyName, TIMEOUT_MAIN_SEC);
     if (res.error || res.status !== HTTP_OK || !res.body) {
-        return {
-            ok: false,
-            error: res.error || `HTTP ${res.status || 0}`
-        };
+        return { ok: false, error: `ipapi.is ${primaryError}；备用源 ${res.error || `HTTP ${res.status || 0}`}` };
+    }
+    let json = null;
+    try {
+        json = JSON.parse(res.body);
+    } catch (_) {
+        return { ok: false, error: `ipapi.is ${primaryError}；备用源 JSON 解析失败` };
+    }
+    if (!json || json.status !== "success" || !json.query) {
+        return { ok: false, error: `ipapi.is ${primaryError}；备用源响应异常` };
+    }
+    const isDatacenter = Boolean(json.hosting);
+    const isProxy = Boolean(json.proxy);
+    const flags = [];
+    if (isDatacenter) flags.push("datacenter");
+    if (isProxy) flags.push("proxy");
+    return {
+        ok: true,
+        ip: String(json.query).trim(),
+        country: String(json.countryCode || "").toUpperCase(),
+        org: String(json.org || json.isp || "").trim(),
+        typeLabel: isDatacenter ? "机房(Hosting)" : "非机房(备用源)",
+        isDatacenter,
+        isProxy,
+        isVpn: false,
+        isAbuser: false,
+        isTor: false,
+        isBogon: false,
+        flags
+    };
+}
+
+async function probeIpApiIs(policyName) {
+    let res = await httpGetAsync(IPAPI_IS_URL, policyName, TIMEOUT_MAIN_SEC);
+    if (res.error || res.status !== HTTP_OK || !res.body) {
+        // ipapi.is 偶发 EOF/超时：同源重试一次，仍失败走备用源
+        const firstError = res.error || `HTTP ${res.status || 0}`;
+        res = await httpGetAsync(IPAPI_IS_URL, policyName, TIMEOUT_MAIN_SEC);
+        if (res.error || res.status !== HTTP_OK || !res.body) {
+            return probeIpApiFallback(policyName, firstError);
+        }
     }
 
     let json = null;
     try {
         json = JSON.parse(res.body);
     } catch (_) {
-        return { ok: false, error: "JSON 解析失败" };
+        return probeIpApiFallback(policyName, "JSON 解析失败");
     }
 
     if (!json || !json.ip) {
-        return { ok: false, error: "响应缺少 ip" };
+        return probeIpApiFallback(policyName, "响应缺少 ip");
     }
 
     const companyType = String(
@@ -384,7 +422,7 @@ function evaluateVerdict(traceRes, apiRes, ipapiRes, compareRes, ipv6Res) {
     }
 
     if (!ipapiRes.ok) {
-        warnings.push("ipapi.is失败");
+        warnings.push("IP画像失败");
     } else {
         if (isRestrictedCountry(ipapiRes.country)) {
             errors.push(`出口地区受限(${ipapiRes.country})`);
