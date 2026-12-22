@@ -1,5 +1,5 @@
 #!name=全栈 AI 服务高优分流
-#!desc=高优先级接管 OpenAI、Claude、Grok、Perplexity、Cursor 及 Copilot 等 AI 流量，防误分流至受限地区；Google 系已移出模块、由本地规则分流；全部规则开启 extended-matching（SNI/Host 扩展匹配）
+#!desc=高优先级接管 OpenAI、Grok、Perplexity、Cursor 及 Copilot 等 AI 流量，防误分流至受限地区；Google 系已移出模块、由本地规则分流，Claude 已移出至专用模块 claude_strict；全部规则开启 extended-matching（SNI/Host 扩展匹配）
 #!category=分流增强
 
 [Rule]
@@ -12,12 +12,6 @@ DOMAIN-SUFFIX,sora.com,📟智能助理,extended-matching
 DOMAIN-SUFFIX,ai.com,📟智能助理,extended-matching
 DOMAIN,chatgpt.livekit.cloud,📟智能助理,extended-matching
 DOMAIN,host.livekit.cloud,📟智能助理,extended-matching
-
-# Anthropic / Claude
-DOMAIN-SUFFIX,anthropic.com,📟智能助理,extended-matching
-DOMAIN-SUFFIX,claude.ai,📟智能助理,extended-matching
-DOMAIN-SUFFIX,claudeusercontent.com,📟智能助理,extended-matching
-DOMAIN-SUFFIX,clau.de,📟智能助理,extended-matching
 
 # xAI / Grok / Perplexity
 DOMAIN-SUFFIX,x.ai,📟智能助理,extended-matching
