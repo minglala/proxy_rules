@@ -32,6 +32,17 @@ AND,((DOMAIN-SUFFIX,claudeusercontent.com,extended-matching),(PROTOCOL,UDP)),REJ
 AND,((DOMAIN-SUFFIX,clau.de,extended-matching),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,servd-anthropic-website.b-cdn.net,extended-matching),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,anthropic.com.cdn.cloudflare.net,extended-matching),(PROTOCOL,UDP)),REJECT
+# 第三方风控/遥测/客服/支付域名（2026-12-23 全部启用，防出口割裂）
+AND,((DOMAIN,challenges.cloudflare.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,statsigapi.net,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,sentry.io,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,segment.io,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,segment.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,intercom.io,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,intercomcdn.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,intercomassets.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,stripe.com,extended-matching),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,stripe.network,extended-matching),(PROTOCOL,UDP)),REJECT
 
 # ------------------------------------------------------------------------------
 # 第二部分：Claude / Anthropic 核心域名（5 条后缀规则）
@@ -53,9 +64,20 @@ DOMAIN-SUFFIX,clau.de,{{{policy}}},extended-matching
 # ------------------------------------------------------------------------------
 DOMAIN,servd-anthropic-website.b-cdn.net,{{{policy}}},extended-matching
 DOMAIN,anthropic.com.cdn.cloudflare.net,{{{policy}}},extended-matching
+# 第三方域名与 Claude 同出口（代价：其他站点同类服务流量一并改走专用组）
+DOMAIN,challenges.cloudflare.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,statsigapi.net,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,sentry.io,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,segment.io,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,segment.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,intercom.io,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,intercomcdn.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,intercomassets.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,stripe.com,{{{policy}}},extended-matching
+DOMAIN-SUFFIX,stripe.network,{{{policy}}},extended-matching
 
 # ------------------------------------------------------------------------------
-# 第四部分：可选段（共享第三方基础设施，默认全部注释！）
+# 第四部分：可选段说明（第三方域名已于 2026-12-23 全部启用，见上方规则）
 # 重要警告：以下域名并非 Claude 独享，启用后会影响其他使用相同服务的网站/应用流量。
 # 禁止全域接管 googleapis.com / gstatic.com / cloudflare.com 等公共基础设施。
 # 如需启用某一条，请同时取消其对应 UDP 拦截注释，并将 UDP 拦截行移动到上方「第一部分」内
@@ -64,41 +86,20 @@ DOMAIN,anthropic.com.cdn.cloudflare.net,{{{policy}}},extended-matching
 
 # [可选] 人机验证（Cloudflare Turnstile）：仅接管验证子域，不接管整个 cloudflare.com。
 # 代价：所有使用 Turnstile 验证码的网站都会改走 {{{policy}}}。
-# AND,((DOMAIN,challenges.cloudflare.com,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN,challenges.cloudflare.com,{{{policy}}},extended-matching
 
 # [可选] 功能开关 / 遥测 / 崩溃上报（Statsig / Sentry / Segment）
 # 代价：全球大量网站与开发工具共用这些域，启用后会占用专用干净节点流量并改变其它站点上报出口。
 # 注意：statsig.anthropic.com 已由上方 anthropic.com 后缀覆盖；此处仅涉及第三方独立域名。
-# AND,((DOMAIN-SUFFIX,statsigapi.net,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,statsigapi.net,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,sentry.io,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,sentry.io,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,segment.io,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,segment.io,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,segment.com,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,segment.com,{{{policy}}},extended-matching
 
 # [可选] 客服支持组件（Intercom）
 # 代价：大量 SaaS 网站的客服挂件会一并改走 {{{policy}}}。
-# AND,((DOMAIN-SUFFIX,intercom.io,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,intercom.io,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,intercomcdn.com,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,intercomcdn.com,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,intercomassets.com,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,intercomassets.com,{{{policy}}},extended-matching
 
 # [可选] 支付结算（Stripe）
 # 代价：仅在你需要订阅付费且希望账单页与 Claude 出口严格一致时临时开启；平时开启会影响其它境外站点结账出口。
-# AND,((DOMAIN-SUFFIX,stripe.com,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,stripe.com,{{{policy}}},extended-matching
-# AND,((DOMAIN-SUFFIX,stripe.network,extended-matching),(PROTOCOL,UDP)),REJECT
-# DOMAIN-SUFFIX,stripe.network,{{{policy}}},extended-matching
 
 # [可选] Surge Mac 进程级兜底：Claude 桌面版 / Claude Code 的全部流量（含未知域名）走 {{{policy}}}，
 # 其 UDP 先 REJECT。仅 Surge Mac 有效（iOS 无进程规则）；进程名以活动监视器实际显示为准。
 # 代价：该进程访问的任何域名都改走专用出口。启用时把 UDP 行移到第一部分。
-# AND,((PROCESS-NAME,Claude),(PROTOCOL,UDP)),REJECT
 # PROCESS-NAME,Claude,{{{policy}}}
 # PROCESS-NAME,claude,{{{policy}}}
 
