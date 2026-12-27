@@ -291,7 +291,35 @@ function pickPanelStyle(isWifi, directOk, proxyOk, isDirectMode) {
     return { icon, color: "#FF9500" };
 }
 
-function buildPanelLines(data) {
+/**
+ * 解析简化显示开关 simple（默认不简化）。
+ * 仅当 $argument 中 simple 为 true/1/yes/on 时简化；缺省、false 或未替换占位符一律完整显示。
+ */
+function parseSimpleFromArgument() {
+    if (typeof $argument === "undefined" || $argument === null) {
+        return false;
+    }
+    const raw = String($argument).trim();
+    if (!raw || raw.indexOf("=") === -1) {
+        return false;
+    }
+    const parts = raw.split(/[&;]/);
+    for (let i = 0; i < parts.length; i += 1) {
+        const pair = parts[i].trim();
+        const eqIdx = pair.indexOf("=");
+        if (eqIdx === -1) {
+            continue;
+        }
+        if (pair.slice(0, eqIdx).trim() !== "simple") {
+            continue;
+        }
+        const val = pair.slice(eqIdx + 1).trim().toLowerCase();
+        return val === "true" || val === "1" || val === "yes" || val === "on";
+    }
+    return false;
+}
+
+function buildPanelLines(data, simple) {
     const directV4Line = data.directInfo.ok
         ? `直连v4: ${data.directInfo.ip}${data.directInfo.detail ? ` (${data.directInfo.detail})` : ""}`
         : "直连v4: 探测失败";
@@ -315,6 +343,16 @@ function buildPanelLines(data) {
     }
     if (data.routeText) {
         ispParts.push(`策略: ${data.routeText}`);
+    }
+
+    if (simple) {
+        // 简化版仅展示必要信息：节点出口（失败时退直连）、落地与策略链、双通道延迟
+        const simpleLines = [data.proxyInfo.ok ? proxyV4Line : directV4Line];
+        if (ispParts.length > 0) {
+            simpleLines.push(ispParts.join(" | "));
+        }
+        simpleLines.push(`延迟: 国内 ${formatPing(data.directPing.ms)} | 代理 ${formatPing(data.proxyPing.ms)}`);
+        return simpleLines;
     }
 
     const lines = [data.localMeta.lanLine, directV4Line];
@@ -345,7 +383,8 @@ async function main() {
         const hasProxyGroup = Boolean(groupsMap && groupsMap[POLICY_PROXY]);
         const proxyPolicy = hasProxyGroup ? POLICY_PROXY : "";
 
-        const hasLocalV6 = Boolean(localMeta.localV6);
+        const simple = parseSimpleFromArgument();
+        const hasLocalV6 = Boolean(localMeta.localV6) && !simple;
         // No global IPv6 address on the device means IPv6 is not enabled; skip v6-only probes to avoid timeouts and battery drain.
         const [directInfo, directV6, proxyInfo, proxyV6, directPing, proxyPing, routeText] = await Promise.all([
             fetchDirectInfo(),
@@ -370,7 +409,7 @@ async function main() {
             directPing,
             proxyPing,
             routeText
-        });
+        }, simple);
         const style = pickPanelStyle(localMeta.isWifi, directInfo.ok, proxyInfo.ok, isDirectMode);
         $done({
             title: `${localMeta.netLabel} · ${modeRaw.toUpperCase()} (${formatTimeNow()})`,
