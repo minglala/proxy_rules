@@ -109,7 +109,7 @@ async function main() {
             const members = Array.isArray(groupsMap[g]) ? groupsMap[g] : null;
             if (!members) { counts.push(`${g} 缺失`); warnings.push(`地区组 ${g} 不存在`); continue; }
             const nodes = members.filter((x) => x && x.name && !x.isGroup && !INFO_NODE_REGEX.test(x.name));
-            counts.push(`${g.replace(/^\S+\s?/, "")}${nodes.length}`);
+            counts.push(`${g.replace(/^[^\u4e00-\u9fa5]+/, "")}${nodes.length}`);
             if (nodes.length === 0) warnings.push(`地区组 ${g} 为空组（正则未筛到节点）`);
         }
         lines.push(`地区组节点: ${counts.join(" ")}`);
