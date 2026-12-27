@@ -1,8 +1,8 @@
 #!name=双订阅与分组健康审计
-#!desc=审计 Quick/Staryun 订阅剩余流量与到期，并检测地区 smart 组空组与关键字（如原生）失效；每日定时巡检异常才通知，面板可手动刷新
+#!desc=审计 Quick/Staryun 订阅剩余流量与到期，并检测地区 smart 组空组与关键字失效；每日定时巡检异常才通知，面板可手动刷新
 #!category=运维监控
-#!arguments=quick_sub:none,staryun_sub:none,warn_days:7,warn_gb:20,must_match_group:🇰🇷韩国,must_match_kw:原生
-#!arguments-desc=quick_sub/staryun_sub: 订阅链接（仅在 Surge 本地参数填写，勿写入仓库；填 none 则跳过该订阅）；warn_days: 到期预警天数（默认 7）；warn_gb: 剩余流量预警 GB（默认 20）；must_match_group/must_match_kw: 必检地区组与优先关键字（默认 🇰🇷韩国 / 原生）。
+#!arguments=quick_sub:none,staryun_sub:none,warn_days:7,warn_gb:20,must_match_group:auto,must_match_kw:auto
+#!arguments-desc=quick_sub: Quick 订阅链接（仅本地填写，none 表示跳过）\nstaryun_sub: Staryun 订阅链接（仅本地填写，none 表示跳过）\nwarn_days: 到期预警天数（默认 7）\nwarn_gb: 剩余流量预警 GB（默认 20）\nmust_match_group: 必检地区组（auto 表示韩国组）\nmust_match_kw: 必检关键字（auto 表示原生）
 
 [Panel]
 Sub_Group_Audit=title="订阅与分组审计",content="点击刷新检查双订阅配额与地区组",style=info,script-name=sub_audit_panel.js,update-interval=-1

@@ -27,6 +27,8 @@ function parseArgs() {
         if (val.indexOf("{{{") !== -1 || val === "none") val = "";
         out[marks[i].key] = val;
     }
+    if (!out.grp || out.grp === "auto") out.grp = "🇰🇷韩国";
+    if (!out.kw || out.kw === "auto") out.kw = "原生";
     out.days = Number(out.days) || 7;
     out.gb = Number(out.gb) || 20;
     return out;
