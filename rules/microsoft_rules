@@ -1,0 +1,119 @@
+# Microsoft 生态分流规则集（Surge RULE-SET）
+# 用途：覆盖 Microsoft 账号、Windows、Edge、Office/365、OneDrive、Azure、Bing、LinkedIn、GitHub（不含 Copilot）、VS Code 与 Xbox 核心域名
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/rules/microsoft_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/rules/microsoft_rules,Ⓜ️Microsoft,extended-matching,update-interval=86400
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching。
+# 关键取舍与维护方式：
+#   1. 精简替代 blackmatrix7 Microsoft（683 行）：剔除各国 ccTLD 灌水、拼写错误域名（如 biing/bbing）、一次性活动域名与冗余 Akamai 节点；省略 .cn 变体以便国内微软/世纪互联域名回落到 🇨🇳Domestic。
+#   2. 红线：严禁包含 githubcopilot.com、openai、chatgpt 相关域名或规则，严禁使用 DOMAIN-KEYWORD,github / DOMAIN-KEYWORD,copilot。
+#   3. 维护方式：新增微软生态服务时仅添加核实后的真实主域后缀，修改后运行 verify_own_rules.py 校验红线与正负例。
+
+# === 核心品牌与认证/系统基础 ===
+DOMAIN-SUFFIX,microsoft.com
+DOMAIN-SUFFIX,microsoft.net
+DOMAIN-SUFFIX,microsoft.org
+DOMAIN-SUFFIX,microsoftonline.com
+DOMAIN-SUFFIX,microsoftonline-p.com
+DOMAIN-SUFFIX,microsoftstore.com
+DOMAIN-SUFFIX,aka.ms
+DOMAIN-SUFFIX,msft.net
+DOMAIN-SUFFIX,s-msft.com
+DOMAIN-SUFFIX,msecnd.net
+DOMAIN-SUFFIX,msauth.net
+DOMAIN-SUFFIX,msftauth.net
+DOMAIN-SUFFIX,msftidentity.com
+DOMAIN-SUFFIX,msidentity.com
+DOMAIN-SUFFIX,msftconnecttest.com
+DOMAIN-SUFFIX,msftncsi.com
+DOMAIN-SUFFIX,gfx.ms
+DOMAIN-SUFFIX,sfx.ms
+DOMAIN-SUFFIX,aria.ms
+
+# === Windows 与 Edge ===
+DOMAIN-SUFFIX,windows.com
+DOMAIN-SUFFIX,windows.net
+DOMAIN-SUFFIX,windowsupdate.com
+DOMAIN-SUFFIX,msedge.net
+DOMAIN-SUFFIX,a-msedge.net
+DOMAIN-SUFFIX,c-msedge.net
+DOMAIN-SUFFIX,s-msedge.net
+
+# === 账号、Office、OneDrive、Teams 与 Skype ===
+DOMAIN-SUFFIX,live.com
+DOMAIN-SUFFIX,live.net
+DOMAIN-SUFFIX,livefilestore.com
+DOMAIN-SUFFIX,hotmail.com
+DOMAIN-SUFFIX,outlook.com
+DOMAIN-SUFFIX,office.com
+DOMAIN-SUFFIX,office.net
+DOMAIN-SUFFIX,office365.com
+DOMAIN-SUFFIX,msocdn.com
+DOMAIN-SUFFIX,onedrive.com
+DOMAIN-SUFFIX,1drv.com
+DOMAIN-SUFFIX,1drv.ms
+DOMAIN-SUFFIX,sharepoint.com
+DOMAIN-SUFFIX,sharepointonline.com
+DOMAIN-SUFFIX,svc.ms
+DOMAIN-SUFFIX,yammer.com
+DOMAIN-SUFFIX,skype.com
+DOMAIN-SUFFIX,skypeassets.com
+DOMAIN-SUFFIX,skypeforbusiness.com
+DOMAIN-SUFFIX,powerbi.com
+DOMAIN-SUFFIX,dynamics.com
+DOMAIN-SUFFIX,onenote.com
+DOMAIN-SUFFIX,onenote.net
+DOMAIN-SUFFIX,sway.com
+
+# === Azure 云服务 ===
+DOMAIN-SUFFIX,azure.com
+DOMAIN-SUFFIX,azure.net
+DOMAIN-SUFFIX,azureedge.net
+DOMAIN-SUFFIX,azurefd.net
+DOMAIN-SUFFIX,azurewebsites.net
+DOMAIN-SUFFIX,azure-dns.com
+DOMAIN-SUFFIX,azure-dns.net
+DOMAIN-SUFFIX,azure-api.net
+DOMAIN-SUFFIX,azure-devices.net
+DOMAIN-SUFFIX,azurecr.io
+DOMAIN-SUFFIX,windowsazure.com
+DOMAIN-SUFFIX,trafficmanager.net
+DOMAIN-SUFFIX,cloudapp.net
+
+# === Bing、MSN 与 LinkedIn ===
+DOMAIN-SUFFIX,bing.com
+DOMAIN-SUFFIX,bing.net
+DOMAIN-SUFFIX,bingapis.com
+DOMAIN-SUFFIX,virtualearth.net
+DOMAIN-SUFFIX,msn.com
+DOMAIN-SUFFIX,linkedin.com
+DOMAIN-SUFFIX,licdn.com
+DOMAIN-SUFFIX,lnkd.in
+
+# === GitHub 与开发者生态（不含 githubcopilot.com） ===
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,githubassets.com
+DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,github.dev
+DOMAIN-SUFFIX,githubapp.com
+DOMAIN-SUFFIX,ghcr.io
+DOMAIN-SUFFIX,visualstudio.com
+DOMAIN-SUFFIX,vscode.dev
+DOMAIN-SUFFIX,vscode-cdn.net
+DOMAIN-SUFFIX,vscode-unpkg.net
+DOMAIN-SUFFIX,vscode-webview.net
+DOMAIN-SUFFIX,vsassets.io
+DOMAIN-SUFFIX,nuget.org
+DOMAIN-SUFFIX,dot.net
+DOMAIN-SUFFIX,aspnetcdn.com
+DOMAIN-SUFFIX,npmjs.org
+DOMAIN-SUFFIX,npmjs.com
+
+# === Xbox 与游戏 ===
+DOMAIN-SUFFIX,xbox.com
+DOMAIN-SUFFIX,xboxlive.com
+DOMAIN-SUFFIX,xboxservices.com
+DOMAIN-SUFFIX,minecraft.net
+DOMAIN-SUFFIX,mojang.com

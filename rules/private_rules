@@ -1,0 +1,57 @@
+# 私有与局域网直连规则集（Surge RULE-SET）
+# 用途：覆盖 RFC 6761/8375 本地域名、私有反向解析区、Tailscale MagicDNS、常见路由器管理后台与内网服务发现域名
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/rules/private_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/rules/private_rules,DIRECT,extended-matching,update-interval=86400
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching。
+# 关键取舍与维护方式：
+#   1. 精简替代 Loyalsoldier private.txt（132 条）：用顶级/父级反向解析后缀合并 100.64-127.in-addr.arpa 与 172.16-31.in-addr.arpa 等冗余枚举，不收 .example / .invalid / .test 占位及非必要公网域名。
+#   2. 公共根域下的内网/本地回调主机（如 asus.com、arubanetworks.com、qq.com、adguard.org）严格使用精确 DOMAIN，绝不整段直连公网父域。
+#   3. 维护方式：新增内网或路由器域名时，优先核实是否为纯私有后缀；涉及公网父域时仅用 DOMAIN 精确匹配，提交后运行 verify_own_rules.py 校验。
+
+# === 本地与私有顶级后缀（RFC 6761 / RFC 8375 / 常见局域网） ===
+DOMAIN-SUFFIX,localhost
+DOMAIN-SUFFIX,local
+DOMAIN-SUFFIX,localdomain
+DOMAIN-SUFFIX,home.arpa
+DOMAIN-SUFFIX,lan
+DOMAIN-SUFFIX,internal
+DOMAIN-SUFFIX,home
+DOMAIN-SUFFIX,intranet
+DOMAIN-SUFFIX,corp
+DOMAIN-SUFFIX,private
+
+# === 私有反向解析区（PTR） ===
+DOMAIN-SUFFIX,10.in-addr.arpa
+DOMAIN-SUFFIX,168.192.in-addr.arpa
+DOMAIN-SUFFIX,127.in-addr.arpa
+DOMAIN-SUFFIX,254.169.in-addr.arpa
+DOMAIN-SUFFIX,d.f.ip6.arpa
+DOMAIN-SUFFIX,8.e.f.ip6.arpa
+
+# === 内网服务发现与路由器管理域 ===
+DOMAIN-SUFFIX,ts.net
+DOMAIN-SUFFIX,plex.direct
+DOMAIN-SUFFIX,my.router
+DOMAIN-SUFFIX,router.ctc
+DOMAIN-SUFFIX,zte.home
+DOMAIN-SUFFIX,tplogin.cn
+DOMAIN-SUFFIX,tplinkwifi.net
+DOMAIN-SUFFIX,miwifi.com
+DOMAIN-SUFFIX,asusrouter.com
+DOMAIN-SUFFIX,routerlogin.com
+DOMAIN-SUFFIX,routerlogin.net
+DOMAIN-SUFFIX,hiwifi.com
+DOMAIN-SUFFIX,tendawifi.com
+DOMAIN-SUFFIX,phicomm.me
+
+# === 公网父域下的本地/路由器/回调精确主机 ===
+DOMAIN,router.asus.com
+DOMAIN,instant.arubanetworks.com
+DOMAIN,setmeup.arubanetworks.com
+DOMAIN,local.adguard.org
+DOMAIN,localhost.ptlogin2.qq.com
+DOMAIN,localhost.sec.qq.com
+DOMAIN,localhost.weixin.qq.com
+DOMAIN,localhost.work.weixin.qq.com
