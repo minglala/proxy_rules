@@ -1,0 +1,45 @@
+# Spotify 分流规则集（Surge RULE-SET）
+# 用途：覆盖 Spotify 主站、音频流 CDN、静态资源、短链、客户端 User-Agent 与常见直连 IP
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/spotify_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/spotify_rules,Spotify,extended-matching,update-interval=86400
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching；IP-CIDR 均带 no-resolve。
+# 关键取舍与维护方式：
+#   1. 精简替代 blackmatrix7 Spotify（42 行）：剔除移动端 PROCESS-NAME（com.spotify.music）与低价值区域新闻子站，保留全部核心域名、CDN、关键字、UA 与 IP。
+#   2. 维护方式：若 Spotify 新增音频 CDN 域名，优先以 DOMAIN-SUFFIX 或精确 DOMAIN 补充，修改后运行 verify_own_rules.py 校验。
+
+# === 核心域名与官方短链 ===
+DOMAIN-SUFFIX,spotify.com
+DOMAIN-SUFFIX,spoti.fi
+DOMAIN-SUFFIX,scdn.co
+DOMAIN-SUFFIX,pscdn.co
+DOMAIN-SUFFIX,spotifycdn.com
+DOMAIN-SUFFIX,spotifycdn.net
+DOMAIN-SUFFIX,byspotify.com
+DOMAIN-SUFFIX,tospotify.com
+DOMAIN-SUFFIX,spotilocal.com
+DOMAIN-SUFFIX,spotify.design
+DOMAIN-SUFFIX,spotify.app.link
+DOMAIN-SUFFIX,spotifycharts.com
+DOMAIN-SUFFIX,spotifycodes.com
+DOMAIN-SUFFIX,spotifyjobs.com
+DOMAIN-SUFFIX,spotifyforbrands.com
+DOMAIN-SUFFIX,spotify-everywhere.com
+
+# === 第三方 CDN 与边缘节点 ===
+DOMAIN-SUFFIX,spotify-com.akamaized.net
+DOMAIN-SUFFIX,audio-ak-spotify-com.akamaized.net
+DOMAIN-SUFFIX,heads4-ak-spotify-com.akamaized.net
+DOMAIN,audio4-ak-spotify-com.akamaized.net
+DOMAIN,heads-ak-spotify-com.akamaized.net
+DOMAIN,spotify.com.edgesuite.net
+DOMAIN,spotify.map.fastly.net
+DOMAIN,spotify.map.fastlylb.net
+DOMAIN,cdn-spotify-experiments.conductrics.com
+
+# === 关键字、客户端 User-Agent 与固定 IP ===
+DOMAIN-KEYWORD,spotify
+USER-AGENT,Spotify*
+IP-CIDR,104.154.127.126/32,no-resolve
+IP-CIDR,35.186.224.47/32,no-resolve

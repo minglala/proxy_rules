@@ -1,0 +1,65 @@
+# Apple 直连规则集（Surge RULE-SET）
+# 用途：覆盖 Apple 官网、App Store、iCloud、地图、媒体静态资源、开发者服务、推送及 Akamai/Edgekey CDN 别名
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/apple_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/apple_rules,🍎Apple直连,extended-matching,update-interval=86400
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching。
+# 关键取舍与维护方式：
+#   1. 由 DOMAIN-SET 改为 RULE-SET，精简替代 Loyalsoldier apple.txt（165 条）：通过后缀合并 100% 覆盖原列表所有域名与 akadns/edgekey 别名，同时补充 iCloud 与常用生态域名。
+#   2. Apple 自有网段 IP-CIDR,17.0.0.0/8,🍎Apple直连,no-resolve 仍保留在主配置 [Rule] 段内，不重复写入本文件。
+#   3. 维护方式：如有新 CDN 别名（*.akadns.net / *.aaplimg.com），以最小必要后缀补充后运行 verify_own_rules.py 校验。
+
+# === 核心主域名与基础设施 ===
+DOMAIN-SUFFIX,apple.com
+DOMAIN-SUFFIX,apple.com.cn
+DOMAIN-SUFFIX,apple.co
+DOMAIN-SUFFIX,apple.news
+DOMAIN-SUFFIX,apple
+DOMAIN-SUFFIX,aaplimg.com
+DOMAIN-SUFFIX,cdn-apple.com
+DOMAIN-SUFFIX,mzstatic.com
+DOMAIN-SUFFIX,apple-dns.net
+DOMAIN-SUFFIX,apple-cloudkit.com
+DOMAIN-SUFFIX,apple-livephotoskit.com
+DOMAIN-SUFFIX,apple-mapkit.com
+DOMAIN-SUFFIX,apzones.com
+DOMAIN-SUFFIX,itunes.com
+DOMAIN-SUFFIX,me.com
+DOMAIN-SUFFIX,mac.com
+
+# === iCloud ===
+DOMAIN-SUFFIX,icloud.com
+DOMAIN-SUFFIX,icloud.com.cn
+DOMAIN-SUFFIX,icloud-content.com
+DOMAIN-SUFFIX,icloud-sandbox.com
+
+# === 生态与旗下服务 ===
+DOMAIN-SUFFIX,appstore.com
+DOMAIN-SUFFIX,appsto.re
+DOMAIN-SUFFIX,shazam.com
+DOMAIN-SUFFIX,beatsbydre.com
+DOMAIN-SUFFIX,swift.org
+DOMAIN-SUFFIX,webkit.org
+DOMAIN-SUFFIX,cups.org
+DOMAIN-SUFFIX,researchkit.org
+DOMAIN-SUFFIX,carekit.org
+DOMAIN-SUFFIX,claris.com
+DOMAIN-SUFFIX,filemaker.com
+DOMAIN-SUFFIX,darksky.net
+
+# === Akamai / Edgekey / GSLB 合并后缀 ===
+DOMAIN-SUFFIX,apple.com.akadns.net
+DOMAIN-SUFFIX,origin-apple.com.akadns.net
+DOMAIN-SUFFIX,itunes-apple.com.akadns.net
+DOMAIN-SUFFIX,push-apple.com.akadns.net
+DOMAIN-SUFFIX,apple-support.akadns.net
+DOMAIN-SUFFIX,cdn-apple.com.akadns.net
+DOMAIN-SUFFIX,apple.com.edgekey.net
+DOMAIN-SUFFIX,apple.com.edgekey.net.globalredir.akadns.net
+DOMAIN-SUFFIX,ls-apple.com.akadns.net
+DOMAIN-SUFFIX,icloud.com.akadns.net
+DOMAIN-SUFFIX,icloud-content.com.akadns.net
+DOMAIN-SUFFIX,mzstatic.com.akadns.net
+DOMAIN-SUFFIX,apple.akamaized.net
+DOMAIN-SUFFIX,apple-cdn.net

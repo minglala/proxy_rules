@@ -1,0 +1,67 @@
+# 国内及亚洲流媒体分流规则集（Surge RULE-SET）
+# 用途：完整覆盖原 AsianMedia 列表，并补充 Bilibili、爱奇艺、优酷、腾讯视频、芒果TV、抖音（国内版）、网易云音乐、QQ音乐等核心域名与 CDN
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/asian_media_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/asian_media_rules,国内流媒体,extended-matching,update-interval=86400
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching；IP-CIDR 均带 no-resolve。
+# 关键取舍与维护方式：
+#   1. 替代 blackmatrix7 AsianMedia（40 行），覆盖不缩水：通过父域后缀合并完整覆盖原表全部域名，保留原表 Akamai 节点、关键字与 7 条 IP-CIDR。
+#   2. 抖音仅收录国内版域名，不收国际版 TikTok 域名，避免影响海外短视频分流。
+#   3. 维护方式：新增国内音视频平台核心域名或视频 CDN 时按分类追加，修改后运行 verify_own_rules.py 校验。
+
+# === Bilibili ===
+DOMAIN-SUFFIX,bilibili.com
+DOMAIN-SUFFIX,biliapi.com
+DOMAIN-SUFFIX,biliapi.net
+DOMAIN-SUFFIX,bilivideo.com
+DOMAIN-SUFFIX,bilivideo.cn
+DOMAIN-SUFFIX,hdslb.com
+DOMAIN,upos-hz-mirrorakam.akamaized.net
+DOMAIN-KEYWORD,cn-hk-eq-bcache-
+
+# === 爱奇艺 ===
+DOMAIN-SUFFIX,iqiyi.com
+DOMAIN-SUFFIX,iq.com
+DOMAIN-SUFFIX,qiyi.com
+DOMAIN-SUFFIX,qy.net
+DOMAIN-SUFFIX,inter.ptqy.gitv.tv
+
+# === 优酷 ===
+DOMAIN-SUFFIX,youku.com
+DOMAIN-SUFFIX,ykimg.com
+
+# === 腾讯视频 / WeTV ===
+DOMAIN-SUFFIX,v.qq.com
+DOMAIN-SUFFIX,video.qq.com
+DOMAIN-SUFFIX,wetv.vip
+DOMAIN-SUFFIX,wetvinfo.com
+
+# === 芒果TV ===
+DOMAIN-SUFFIX,mgtv.com
+DOMAIN-SUFFIX,hitv.com
+
+# === 抖音（仅国内版） ===
+DOMAIN-SUFFIX,douyin.com
+DOMAIN-SUFFIX,douyincdn.com
+DOMAIN-SUFFIX,douyinpic.com
+DOMAIN-SUFFIX,douyinvod.com
+DOMAIN-SUFFIX,iesdouyin.com
+
+# === 网易云音乐 ===
+DOMAIN-SUFFIX,music.163.com
+DOMAIN-SUFFIX,music.126.net
+
+# === QQ音乐 ===
+DOMAIN-SUFFIX,y.qq.com
+DOMAIN-SUFFIX,qqmusic.qq.com
+DOMAIN-SUFFIX,music.qq.com
+
+# === 原 AsianMedia 流媒体节点 IP（均带 no-resolve） ===
+IP-CIDR,103.44.56.0/22,no-resolve
+IP-CIDR,116.211.202.206/32,no-resolve
+IP-CIDR,116.211.202.216/32,no-resolve
+IP-CIDR,118.26.120.0/24,no-resolve
+IP-CIDR,118.26.32.0/23,no-resolve
+IP-CIDR,23.40.241.251/32,no-resolve
+IP-CIDR,23.40.242.10/32,no-resolve
