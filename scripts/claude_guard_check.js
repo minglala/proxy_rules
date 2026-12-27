@@ -252,6 +252,36 @@ function parsePolicyFromArgument() {
     return safeDecode(raw) || DEFAULT_POLICY;
 }
 
+/**
+ * 解析出口体检开关 exit_check（默认关闭）。
+ * 仅当 $argument 中 exit_check 为 true/1/yes/on 时开启；缺省、false 或未替换占位符一律关闭，
+ * 关闭时 main() 直接返回提示、不发任何探测请求。
+ */
+function parseExitCheckFromArgument() {
+    if (typeof $argument === "undefined" || $argument === null) {
+        return false;
+    }
+    const raw = String($argument).trim();
+    if (!raw || raw.indexOf("=") === -1) {
+        return false;
+    }
+    const parts = raw.split(/[&;]/);
+    for (let i = 0; i < parts.length; i += 1) {
+        const pair = parts[i].trim();
+        const eqIdx = pair.indexOf("=");
+        if (eqIdx === -1) {
+            continue;
+        }
+        const key = pair.slice(0, eqIdx).trim();
+        if (key !== "exit_check") {
+            continue;
+        }
+        const val = safeDecode(pair.slice(eqIdx + 1).trim()).toLowerCase();
+        return val === "true" || val === "1" || val === "yes" || val === "on";
+    }
+    return false;
+}
+
 function httpGetAsync(url, policy, timeoutSec, extraHeaders) {
     return new Promise((resolve) => {
         const headers = Object.assign({ "User-Agent": BROWSER_UA }, extraHeaders || {});
@@ -1053,6 +1083,14 @@ function formatTimeNow() {
 }
 
 async function main() {
+    if (!parseExitCheckFromArgument()) {
+        $done({
+            title: "Claude 出口体检（已关闭）",
+            content: "出口体检默认关闭，未执行任何探测。\n如需开启：在模块参数中将 exit_check 改为 true 后刷新本面板。",
+            style: "info"
+        });
+        return;
+    }
     const policyName = parsePolicyFromArgument();
 
     const [routeChain, traceRes, apiRes, ipProfile, ipv6Res, dnsLeakRes, dnsCacheRes] = await Promise.all([
