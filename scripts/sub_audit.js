@@ -24,7 +24,7 @@ function parseArgs() {
         const end = i + 1 < marks.length ? marks[i + 1].start - 1 : raw.length;
         let val = raw.slice(marks[i].valStart, end).trim();
         try { val = decodeURIComponent(val); } catch (_) { /* keep raw */ }
-        if (val.indexOf("{{{") !== -1) val = "";
+        if (val.indexOf("{{{") !== -1 || val === "none") val = "";
         out[marks[i].key] = val;
     }
     out.days = Number(out.days) || 7;
