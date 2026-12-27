@@ -3,7 +3,7 @@
  * 仅调用本地策略组测速与切换接口，不会触发任何订阅拉取或重载配置
  */
 
-const RULESET_PROBE_URL = "https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/special_proxy_rules";
+const RULESET_PROBE_URL = "https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/rules/special_proxy_rules";
 const PROBE_TIMEOUT_SEC = 5;
 const HTTP_STATUS_OK_MIN = 200;
 const HTTP_STATUS_OK_MAX = 400;
@@ -12,7 +12,7 @@ const EXPECTED_OUTBOUND_MODE = "rule";
 const INFO_NODE_REGEX = /(负载均衡|剩余|流量|过期|重置|官网|套餐)/;
 const BUILTIN_POLICIES = new Set(["DIRECT", "REJECT", "REJECT-TINYGIF"]);
 const SOURCE_GROUPS = ["Quick", "Staryun"];
-const REGION_GROUP_NAMES = ["🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服"];
+const REGION_GROUP_NAMES = ["🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇰🇷韩国", "🇺🇲美服", "🇬🇧英国", "🇫🇷法国", "🇦🇺澳大利亚"];
 
 const LATENCY_UNTESTED = -2;
 const LATENCY_FAILED = -1;
@@ -22,10 +22,10 @@ const SECONDS_TO_MS = 1000;
 
 // 各规则集对应的合规备选出口（Proxy 置顶确保下游依赖项能读取其最新状态）
 const SERVICE_FALLBACK_RULES = [
-    { group: "Proxy", label: "主代理", candidates: ["🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服", "Quick", "Staryun"] },
-    { group: "📟智能助理", label: "AI", candidates: ["🇺🇲美服", "🇯🇵日服", "🇸🇬新加坡"] },
-    { group: "Google", label: "Google", candidates: ["🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服", "🇭🇰香港"] },
-    { group: "▶️Youtube", label: "YouTube", candidates: ["Proxy", "🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服"] },
+    { group: "Proxy", label: "主代理", candidates: ["🇰🇷韩国", "🇸🇬新加坡", "🇯🇵日服", "🇭🇰香港", "🇺🇲美服", "🇬🇧英国", "🇫🇷法国", "🇦🇺澳大利亚", "Quick", "Staryun"] },
+    { group: "📟智能助理", label: "AI", candidates: ["🇰🇷韩国", "🇺🇲美服", "🇯🇵日服", "🇸🇬新加坡"] },
+    { group: "Google", label: "Google", candidates: ["🇰🇷韩国", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服", "🇭🇰香港"] },
+    { group: "▶️Youtube", label: "YouTube", candidates: ["🇰🇷韩国", "Proxy", "🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服"] },
     { group: "Social Media", label: "社交", candidates: ["Proxy", "🇸🇬新加坡", "🇭🇰香港", "🇯🇵日服", "🇺🇲美服"] },
     { group: "Spotify", label: "Spotify", candidates: ["🇺🇲美服", "🇸🇬新加坡", "🇭🇰香港", "Proxy"] },
     { group: "☁️Others", label: "兜底", candidates: ["Proxy"] }
