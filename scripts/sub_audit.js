@@ -1,6 +1,6 @@
 /**
  * Surge 双订阅与分组健康审计
- * - 读取 Quick/Staryun 订阅响应头 Subscription-Userinfo（剩余流量/到期）
+ * - 读取两份机场订阅响应头 Subscription-Userinfo（剩余流量/到期）
  * - 检查地区 smart 组是否空组、必检关键字（如「原生」）命中数是否为 0
  * - panel 模式展示结果；cron 模式仅异常时通知，平时静默
  * 订阅链接只经模块参数本地传入，不写入仓库。
@@ -12,11 +12,11 @@ const GB = 1024 * 1024 * 1024;
 const DAY_MS = 86400000;
 
 function parseArgs() {
-    const out = { mode: "panel", days: 7, gb: 20, grp: "🇰🇷韩国", kw: "原生", quick: "", staryun: "" };
+    const out = { mode: "panel", days: 7, gb: 20, grp: "🇰🇷韩国", kw: "原生", sub1: "", sub2: "" };
     if (typeof $argument === "undefined" || $argument === null) return out;
     const raw = String($argument);
     // 订阅链接可能含 &，按已知键名边界切分
-    const re = /(mode|days|gb|grp|kw|quick|staryun)=/g;
+    const re = /(mode|days|gb|grp|kw|sub1|sub2)=/g;
     const marks = [];
     let m;
     while ((m = re.exec(raw)) !== null) marks.push({ key: m[1], start: m.index, valStart: m.index + m[0].length });
@@ -97,13 +97,13 @@ function subLine(label, info, args, warnings) {
 async function main() {
     const args = parseArgs();
     const warnings = [];
-    const [quick, staryun, groupsMap] = await Promise.all([
-        fetchSubInfo(args.quick),
-        fetchSubInfo(args.staryun),
+    const [sub1, sub2, groupsMap] = await Promise.all([
+        fetchSubInfo(args.sub1),
+        fetchSubInfo(args.sub2),
         httpApiAsync("GET", "/v1/policy_groups")
     ]);
 
-    const lines = [subLine("Quick", quick, args, warnings), subLine("Staryun", staryun, args, warnings)];
+    const lines = [subLine("订阅1", sub1, args, warnings), subLine("订阅2", sub2, args, warnings)];
 
     if (groupsMap && typeof groupsMap === "object") {
         const counts = [];
