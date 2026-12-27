@@ -1,0 +1,256 @@
+# Google 分流规则集（Surge RULE-SET）
+# 用途：完整覆盖 Google 搜索、Gemini / AI、Workspace、API、推送、开发者生态与自有服务前端网段
+# 远程地址：https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/google_rules
+# 引用示例：
+#   RULE-SET,https://raw.githubusercontent.com/minglala/proxy_rules/refs/heads/main/google_rules,Google,extended-matching,update-interval="86400"
+# 放置位置：
+#   放在 LAN/直连必需规则、AI/HSBC 等精确规则以及 youtube_rules 之后，
+#   通用 Proxy / Reject / 国内宽泛规则集及 FINAL 之前。
+#   （若广告拦截 Reject 规则集排在本集之前，google-analytics / doubleclick 等域名会被先 REJECT，属预期行为。）
+# 格式约定：
+#   本文件内每行仅为 TYPE,value[,no-resolve]，不带策略列，不写 extended-matching。
+# 关键取舍：
+#   1. 精简替代 blackmatrix7（703 条）：去掉 blogspot 各国 ccTLD 全表与拼写错误域名，用后缀合并 + 末尾 DOMAIN-KEYWORD,google 兜底。
+#   2. 禁止 DOMAIN-KEYWORD,gemini（会误抓加密货币交易所 gemini.com）。
+#   3. IP-CIDR/IP-CIDR6 全部带 no-resolve，且仅收录 Google 自有服务前端已知网段，不包含整个 GCP ASN 15169 客户段（以免误分流第三方 GCP 站点）。
+#   4. 不使用 PROCESS-NAME，避免把整个 Chrome 抓进 Google 组；也不编造未核实的 Gemini App User-Agent。
+
+# === 品牌顶级域与核心主域 ===
+# google 顶级域已覆盖 ai.google、deepmind.google、blog.google、labs.google、gemini.google、notebooklm.google、aistudio.google 等
+# goog 顶级域已覆盖 pki.goog、translate.goog、cloud.goog 等；gle 顶级域已覆盖 goo.gle、forms.gle 等
+DOMAIN-SUFFIX,google.com
+DOMAIN-SUFFIX,google
+DOMAIN-SUFFIX,goog
+DOMAIN-SUFFIX,gle
+DOMAIN-SUFFIX,google.org
+DOMAIN-SUFFIX,google.net
+DOMAIN-SUFFIX,google.dev
+DOMAIN-SUFFIX,google.io
+DOMAIN-SUFFIX,g.co
+DOMAIN-SUFFIX,goo.gl
+DOMAIN-SUFFIX,g.page
+DOMAIN-SUFFIX,g.dev
+DOMAIN-SUFFIX,abc.xyz
+
+# === Google AI / Gemini / DeepMind / 科研与数据科学 ===
+# 说明：gemini.google.com、aistudio.google.com、notebooklm.google.com、labs.google.com 由 google.com 覆盖；
+# ai.google、deepmind.google 由 google 覆盖；
+# robinfrontend-pa / signaler-pa / generativelanguage / aiplatform 等 *.googleapis.com 由下方 googleapis.com 覆盖。
+DOMAIN-SUFFIX,deepmind.com
+DOMAIN,ai.studio
+DOMAIN-SUFFIX,kaggle.com
+DOMAIN-SUFFIX,kaggle.io
+DOMAIN-SUFFIX,kaggle.net
+DOMAIN-SUFFIX,kaggleusercontent.com
+DOMAIN-SUFFIX,tensorflow.org
+DOMAIN-SUFFIX,keras.io
+DOMAIN-SUFFIX,withgoogle.com
+DOMAIN-SUFFIX,waymo.com
+DOMAIN-SUFFIX,isomorphiclabs.com
+DOMAIN-SUFFIX,x.company
+DOMAIN-SUFFIX,madewithcode.com
+
+# === API、认证、推送、静态资源与底层基础设施 ===
+DOMAIN-SUFFIX,googleapis.com
+DOMAIN-SUFFIX,googleapis.cn
+DOMAIN-SUFFIX,gstatic.com
+DOMAIN-SUFFIX,gstatic.cn
+DOMAIN-SUFFIX,gstatic-cn.com
+DOMAIN-SUFFIX,withgstatic.com
+DOMAIN-SUFFIX,googleusercontent.com
+DOMAIN-SUFFIX,googlehosted.com
+DOMAIN-SUFFIX,googlezip.net
+DOMAIN-SUFFIX,1e100.net
+# 说明：gvt1.com / gvt2.com 整体归 Google 组，避免 Play/Chrome 更新被分到 YouTube；redirector.gvt1.com 已在 youtube_rules 先行拦截
+DOMAIN-SUFFIX,gvt0.com
+DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,gvt2.com
+DOMAIN-SUFFIX,gvt3.com
+DOMAIN-SUFFIX,gvt5.com
+DOMAIN-SUFFIX,gvt6.com
+DOMAIN-SUFFIX,gvt7.com
+DOMAIN-SUFFIX,gvt9.com
+DOMAIN-SUFFIX,gvt1-cn.com
+DOMAIN-SUFFIX,gvt2-cn.com
+DOMAIN-SUFFIX,gvt3-cn.com
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com
+DOMAIN-SUFFIX,recaptcha.net
+DOMAIN-SUFFIX,recaptcha-cn.net
+DOMAIN-SUFFIX,gmodules.com
+
+# === Firebase、遥测、云服务与安全 ===
+DOMAIN-SUFFIX,firebase.com
+DOMAIN-SUFFIX,firebase.dev
+DOMAIN-SUFFIX,firebaseio.com
+DOMAIN-SUFFIX,firebaseapp.com
+DOMAIN-SUFFIX,web.app
+DOMAIN-SUFFIX,page.link
+DOMAIN-SUFFIX,app-measurement.com
+DOMAIN-SUFFIX,app-measurement-cn.com
+DOMAIN-SUFFIX,crashlytics.com
+DOMAIN-SUFFIX,fabric.io
+DOMAIN-SUFFIX,appspot.com
+DOMAIN-SUFFIX,gcr.io
+DOMAIN-SUFFIX,pkg.dev
+DOMAIN-SUFFIX,googlecloud.com
+DOMAIN-SUFFIX,qwiklabs.com
+DOMAIN-SUFFIX,apigee.com
+DOMAIN-SUFFIX,apigee.net
+DOMAIN-SUFFIX,looker.com
+DOMAIN-SUFFIX,dialogflow.com
+DOMAIN-SUFFIX,mandiant.com
+DOMAIN-SUFFIX,virustotal.com
+DOMAIN-SUFFIX,chronicle.security
+DOMAIN-SUFFIX,googledomains.com
+DOMAIN-SUFFIX,googlesource.com
+DOMAIN-SUFFIX,googlecode.com
+
+# === Gmail、Workspace、云盘、博客与消费级服务 ===
+DOMAIN-SUFFIX,gmail.com
+DOMAIN-SUFFIX,googlemail.com
+DOMAIN-SUFFIX,googledrive.com
+DOMAIN-SUFFIX,googlegroups.com
+DOMAIN-SUFFIX,googlenews.com
+DOMAIN-SUFFIX,gsuite.com
+DOMAIN-SUFFIX,blogger.com
+DOMAIN-SUFFIX,blogspot.com
+DOMAIN-SUFFIX,blogblog.com
+DOMAIN-SUFFIX,feedburner.com
+DOMAIN-SUFFIX,googleblog.com
+DOMAIN-SUFFIX,picasa.com
+DOMAIN-SUFFIX,picasaweb.com
+DOMAIN-SUFFIX,panoramio.com
+DOMAIN-SUFFIX,snapseed.com
+DOMAIN-SUFFIX,googleartproject.com
+DOMAIN-SUFFIX,googleearth.com
+DOMAIN-SUFFIX,googlemaps.com
+DOMAIN-SUFFIX,googleplay.com
+DOMAIN-SUFFIX,googlescholar.com
+DOMAIN-SUFFIX,googlestore.com
+DOMAIN-SUFFIX,googlefiber.com
+DOMAIN-SUFFIX,googlefiber.net
+DOMAIN-SUFFIX,googlecommerce.com
+DOMAIN-SUFFIX,googlepay.com
+DOMAIN-SUFFIX,keyhole.com
+DOMAIN-SUFFIX,itasoftware.com
+DOMAIN-SUFFIX,appsheet.com
+DOMAIN,docs.new
+DOMAIN,sheets.new
+DOMAIN,slides.new
+DOMAIN,forms.new
+DOMAIN,meet.new
+DOMAIN,keep.new
+DOMAIN,cal.new
+DOMAIN,colab.new
+
+# === Android、Chrome、硬件生态与地图导航 ===
+DOMAIN-SUFFIX,android.com
+DOMAIN-SUFFIX,androidify.com
+DOMAIN-SUFFIX,chrome.com
+DOMAIN-SUFFIX,chromebook.com
+DOMAIN-SUFFIX,chromecast.com
+DOMAIN-SUFFIX,chromeexperiments.com
+DOMAIN-SUFFIX,chromeos.dev
+DOMAIN-SUFFIX,chromium.org
+DOMAIN-SUFFIX,whatbrowser.org
+DOMAIN-SUFFIX,nest.com
+DOMAIN-SUFFIX,dropcam.com
+DOMAIN-SUFFIX,fitbit.com
+DOMAIN-SUFFIX,waze.com
+DOMAIN-SUFFIX,stadia.com
+DOMAIN-SUFFIX,tiltbrush.com
+DOMAIN-SUFFIX,madebygoogle.com
+DOMAIN-SUFFIX,getmdl.io
+DOMAIN-SUFFIX,material.io
+DOMAIN-SUFFIX,ampproject.org
+DOMAIN-SUFFIX,ampproject.net
+DOMAIN-SUFFIX,amp.dev
+DOMAIN-SUFFIX,webmproject.org
+DOMAIN-SUFFIX,webrtc.org
+DOMAIN-SUFFIX,v8.dev
+
+# === Google 开源生态与开发者平台 ===
+DOMAIN-SUFFIX,web.dev
+DOMAIN-SUFFIX,idx.dev
+DOMAIN-SUFFIX,golang.org
+DOMAIN-SUFFIX,go.dev
+DOMAIN-SUFFIX,dart.dev
+DOMAIN-SUFFIX,dartlang.org
+DOMAIN-SUFFIX,dartpad.dev
+DOMAIN-SUFFIX,flutter.dev
+DOMAIN-SUFFIX,pub.dev
+DOMAIN-SUFFIX,angular.io
+DOMAIN-SUFFIX,angular.dev
+DOMAIN-SUFFIX,fuchsia.dev
+DOMAIN-SUFFIX,bazel.build
+DOMAIN-SUFFIX,polymer-project.org
+DOMAIN-SUFFIX,lit.dev
+DOMAIN-SUFFIX,openweave.io
+DOMAIN-SUFFIX,getoutline.org
+DOMAIN-SUFFIX,deps.dev
+DOMAIN-SUFFIX,osv.dev
+
+# === Google 广告、统计、归因与商业组件 ===
+# 说明：若 Reject 规则集排在本集之前，本组广告/统计域名会被先 REJECT，通常无害且属预期行为。
+DOMAIN-SUFFIX,google-analytics.com
+DOMAIN-SUFFIX,googlesyndication.com
+DOMAIN-SUFFIX,googleadservices.com
+DOMAIN-SUFFIX,googletagmanager.com
+DOMAIN-SUFFIX,googletagservices.com
+DOMAIN-SUFFIX,googleoptimize.com
+DOMAIN-SUFFIX,googletraveladservices.com
+DOMAIN-SUFFIX,doubleclick.net
+DOMAIN-SUFFIX,doubleclick-cn.net
+DOMAIN-SUFFIX,doubleclick.com
+DOMAIN-SUFFIX,2mdn.net
+DOMAIN-SUFFIX,2mdn-cn.net
+DOMAIN-SUFFIX,admob.com
+DOMAIN-SUFFIX,admob-cn.com
+DOMAIN-SUFFIX,adsense.com
+DOMAIN-SUFFIX,adsensecustomsearchads.com
+DOMAIN-SUFFIX,adsenseformobileapps.com
+DOMAIN-SUFFIX,adwords.com
+DOMAIN-SUFFIX,dartsearch.net
+DOMAIN-SUFFIX,urchin.com
+DOMAIN-SUFFIX,admeld.com
+DOMAIN-SUFFIX,invitemedia.com
+
+# === Google 自有服务前端已知 IP 网段（均带 no-resolve）===
+# 口径说明：仅收录 Google 官方 goog.json（排除 cloud.json 客户网段）与公认的 Google 自有服务前端网段。
+# 不收录整个 GCP ASN 15169 或宽泛的 34.x / 35.x 客户网段，防止把第三方托管在 GCP 上的站点误分流至 Google 组。
+# 参考来源：blackmatrix7 旧段（172.110.32.0/21、173.194.0.0/16、216.73.80.0/20、74.125.0.0/16、2620:120:e000::/40）
+#           及公认 Google 前端段（142.250.0.0/15、172.217.0.0/16、216.58.192.0/19、172.253.0.0/16、209.85.128.0/17 等）。
+IP-CIDR,142.250.0.0/15,no-resolve
+IP-CIDR,172.217.0.0/16,no-resolve
+IP-CIDR,172.253.0.0/16,no-resolve
+IP-CIDR,173.194.0.0/16,no-resolve
+IP-CIDR,216.58.192.0/19,no-resolve
+IP-CIDR,74.125.0.0/16,no-resolve
+IP-CIDR,209.85.128.0/17,no-resolve
+IP-CIDR,64.233.160.0/19,no-resolve
+IP-CIDR,66.249.64.0/19,no-resolve
+IP-CIDR,66.102.0.0/20,no-resolve
+IP-CIDR,72.14.192.0/18,no-resolve
+IP-CIDR,108.177.8.0/21,no-resolve
+IP-CIDR,172.110.32.0/21,no-resolve
+IP-CIDR,216.73.80.0/20,no-resolve
+IP-CIDR,216.239.32.0/19,no-resolve
+# 可选（谨慎）：35.186.224.0/24 属 35.x 大段内 goog.json 切出的 Google 服务段，默认注释以免口径变动影响第三方 GCP 站点
+# IP-CIDR,35.186.224.0/24,no-resolve
+IP-CIDR6,2620:120:e000::/40,no-resolve
+IP-CIDR6,2607:f8b0::/32,no-resolve
+IP-CIDR6,2404:6800::/32,no-resolve
+IP-CIDR6,2800:3f0::/32,no-resolve
+IP-CIDR6,2a00:1450::/32,no-resolve
+IP-CIDR6,2c0f:fb50::/32,no-resolve
+
+# === 客户端 User-Agent（默认不启用，禁止编造 Gemini App UA）===
+# 不确定的客户端 UA 不在此编造；如日后在 Surge 请求日志中确认了精确的 Gemini App UA，可按下方格式自行取消注释：
+# USER-AGENT,<从 Surge 日志实测确认的精确 UA>
+
+# === 关键字兜底 ===
+# 取舍说明：用 DOMAIN-KEYWORD,google 替代各国 google.* / blogspot.* ccTLD 全表枚举与拼写错误域名，
+# 可自动覆盖 www.google.com.hk、www.google.co.jp 及未来新增的 google* 域名；
+# 代价是极少数含 google 字样的第三方域名可能被误匹配，必要时可在引用本集之前加更精确规则覆盖。
+# 严禁添加 DOMAIN-KEYWORD,gemini（会误抓加密货币交易所 gemini.com）。
+DOMAIN-KEYWORD,google
