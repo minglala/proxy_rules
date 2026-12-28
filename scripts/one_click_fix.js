@@ -25,7 +25,7 @@ const SERVICE_FALLBACK_RULES = [
     { group: "Proxy", label: "主代理", candidates: ["🇰🇷韩国", "🇸🇬新加坡", "🇯🇵日服", "🇭🇰香港", "🇺🇲美服", "🇬🇧英国", "🇫🇷法国", "🇦🇺澳大利亚", "Quick", "Staryun"] },
     { group: "📟智能助理", label: "AI", candidates: ["🇰🇷韩国", "🇺🇲美服", "🇯🇵日服", "🇸🇬新加坡"] },
     { group: "Google", label: "Google", candidates: ["🇰🇷韩国", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服", "🇭🇰香港"] },
-    { group: "▶️Youtube", label: "YouTube", candidates: ["🇰🇷韩国", "Proxy", "🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服"] },
+    { group: "Youtube", label: "YouTube", candidates: ["🇰🇷韩国", "Proxy", "🇭🇰香港", "🇸🇬新加坡", "🇯🇵日服", "🇺🇲美服"] },
     { group: "Social Media", label: "社交", candidates: ["Proxy", "🇸🇬新加坡", "🇭🇰香港", "🇯🇵日服", "🇺🇲美服"] },
     { group: "Spotify", label: "Spotify", candidates: ["🇺🇲美服", "🇸🇬新加坡", "🇭🇰香港", "Proxy"] },
     { group: "☁️Others", label: "兜底", candidates: ["Proxy"] }
